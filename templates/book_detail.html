@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="book-detail">
+    <a href="javascript:history.back()" class="back-link">&larr; Kembali ke hasil pencarian</a>
+
+    <h1>{{ details.doc.title }}</h1>
+    <div class="meta-detail">
+        <p><strong>Filename:</strong> {{ details.doc.filename }}</p>
+        <p><strong>Total Words:</strong> {{ details.doc.tokens|length }}</p>
+    </div>
+
+    <!-- 1. Stats -->
+    <div class="section-box">
+        <h2>📚 Statistik Index</h2>
+        <ul>
+            <li><strong>Total Documents:</strong> {{ details.stats.total_docs }}</li>
+            <li><strong>Vocabulary Size:</strong> {{ details.stats.vocab_size }} terms (after filtering)</li>
+        </ul>
+    </div>
+
+    <!-- 2. TF-IDF -->
+    <div class="section-box">
+        <h2>📊 Top 10 TF-IDF Terms</h2>
+        <p>Kata dengan bobot tertinggi di dokumen ini:</p>
+        <table class="debug-table">
+            <tr>
+                <th>Term</th>
+                <th>TF-IDF Score</th>
+            </tr>
+            {% for term, score in details.tfidf %}
+            <tr>
+                <td>{{ term }}</td>
+                <td>{{ "%.4f"|format(score) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- 3. Preprocessing Debug -->
+    <div class="section-box">
+        <h2>🛠️ Text Preprocessing Sample</h2>
+        <div class="debug-grid">
+            <div>
+                <h4>Raw Text</h4>
+                <pre>{{ details.preprocessing.raw }}</pre>
+            </div>
+            <div>
+                <h4>Tokens</h4>
+                <pre>{{ details.preprocessing.tokens }}</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Inverted Index Sample -->
+    <div class="section-box">
+        <h2>📑 Inverted Index </h2>
+        <p>Daftar dokumen yang mengandung kata-kata utama dari dokumen ini:</p>
+        <table class="debug-table">
+            <tr>
+                <th>Term</th>
+                <th>Dokumen</th>
+            </tr>
+            {% for item in details.inverted_index %}
+            <tr>
+                <td>{{ item.term }}</td>
+                <td>{{ item.docs }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+
+
+    <!-- 5. Feature Selection -->
+    <div class="section-box">
+        <h2>✂️ Seleksi Fitur Teks</h2>
+        <p>Proses seleksi fitur menghapus kata-kata yang muncul di terlalu sedikit dokumen (Document Frequency < 2).</p>
+
+                <div class="debug-grid">
+                    <div class="stat-card">
+                        <h3>Fitur Terpilih ({{ details.feature_selection.selected_count }})</h3>
+                        <p>Kata-kata ini masuk ke dalam index.</p>
+                        <div class="term-list">
+                            {{ details.feature_selection.selected_sample|join(', ') }}
+                            {% if details.feature_selection.selected_count > 100 %}...{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="stat-card" style="background: #fff1f2; border-color: #fecdd3;">
+                        <h3>Fitur Dibuang ({{ details.feature_selection.removed_count }})</h3>
+                        <p>Kata-kata ini dihapus.</p>
+                        <div class="term-list">
+                            {% if details.feature_selection.removed_sample %}
+                            {{ details.feature_selection.removed_sample|join(', ') }}
+                            {% else %}
+                            <em>Tidak ada kata yang dibuang dari dokumen ini.</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+    </div>
+
+    {% if details.ranking %}
+    <div class="section-box highlight-box">
+        <h2>🔍 Query Info</h2>
+        <p><strong>Query:</strong> "{{ details.ranking.query }}"</p>
+        <p><strong>Score:</strong> {{ details.ranking.score }}</p>
+    </div>
+    {% endif %}
+
+    <div class="content-preview">
+        <h2>📖 Isi Buku (Preview)</h2>
+        <div class="text-box">
+            {{ details.doc.raw_text[:3000] }}...
+        </div>
+    </div>
+</div>
+
+<style>
+    .section-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .highlight-box {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+    }
+
+    .debug-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    pre {
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 1rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+    }
+
+    .debug-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    .debug-table th,
+    .debug-table td {
+        border: 1px solid #cbd5e1;
+        padding: 0.5rem;
+    }
+
+    .debug-table th {
+        background: #e2e8f0;
+    }
+
+    .term-list {
+        font-family: monospace;
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.6;
+        max-height: 200px;
+        overflow-y: auto;
+        word-break: break-all;
+    }
+</style>
+{% endblock %}

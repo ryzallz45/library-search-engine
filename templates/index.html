@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero">
+    <h1>Katalog Perpustakaan Digital</h1>
+    <p>Temukan buku yang Anda cari dengan mudah menggunakan kata kunci.</p>
+    
+    <div class="search-box">
+        <form action="/search" method="GET">
+            <input type="text" name="q" placeholder="Masukkan judul, pengarang, atau topik..." required>
+            <button type="submit">Cari</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
